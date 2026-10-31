@@ -208,6 +208,21 @@ class HeapGo:
 # A2: end of game changes
 # ============================================================================
 
+# ============================================================================
+# A3: Part 1 simulation changes
+# ============================================================================
+
+    def simulate(self):
+        if self.game_over():
+            return self.winner()
+
+        moves = self.legal_moves()
+        heap = random.choice(moves)
+
+        taken, gained = self.play(heap)
+        winner = self.simulate()
+        self.undo_move(heap, taken, gained)
+        return winner
 
 # ============================================================================
 # A2: the solver
