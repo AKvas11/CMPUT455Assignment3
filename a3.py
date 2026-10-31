@@ -53,6 +53,14 @@ TT_SHIFT = 64 - TT_BITS
 # A2: end of solver constants
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# A3: simulation constants
+# ---------------------------------------------------------------------------
+MIN_SIMULATIONS = 1
+MAX_SIMULATIONS = 100
+# ---------------------------------------------------------------------------
+# A3: end of simulation constants
+# ---------------------------------------------------------------------------
 
 def not_yet() -> bool:
     raise NotImplementedError("Command not implemented.")
@@ -392,6 +400,7 @@ class CommandInterface:
         self.solver = Solver()  # A2
         self.timelimit = DEFAULT_TIMELIMIT  # A2
         # you can add your own initialisation here
+        self.numsimulations = 10
         self.commands: CommandMap = {
             "help": self.cmd_help,
             "heapgo": self.cmd_heapgo,
@@ -531,7 +540,11 @@ class CommandInterface:
         return not_yet()
 
     def cmd_numsimulations(self, args: str) -> bool:
-        return not_yet()
+        if int(args) >= 1 or int(args) <= 100:
+            self.numsimulations = int(args)
+            return True
+        else:
+            return False
 
     def cmd_policy(self, args: str) -> bool:
         return not_yet()
