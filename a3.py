@@ -221,13 +221,14 @@ class HeapGo:
 # ============================================================================
 
     def simulate(self):
+        # Base case, return winner once game is over
         if self.game_over():
             return self.winner()
-
+        # Get all legal moves, then choose randomly
         moves = self.legal_moves()
         heap = random.choice(moves)
-
-        taken, gained = self.play(heap)
+        # Play move, then simulate next moves
+        taken, gained = self.play_move(heap)
         winner = self.simulate()
         self.undo_move(heap, taken, gained)
         return winner
@@ -436,6 +437,8 @@ class CommandInterface:
             print_error("invalid game: {}".format(parts[1]))
             return False
         self.game = HeapGo(komi, heaps)
+        # Reset numsimulations for each initialisation
+        self.numsimulations = 10
         self.solver.new_game()  # A2
         return True
 
@@ -531,13 +534,33 @@ class CommandInterface:
             return False
         # you need to replace this random move by a move from your
         # simulation-based player
-        move = random.choice(moves)
-        self.game.play(move)
-        print(move)
+        # init prob, and move and store current player
+        best_prob = -1.0
+        best_move = moves[0]
+        player = self.game.toplay
+        for move in moves:
+            taken, gained = self.game.play_move(move)
+            wins = 0
+            # count how many wins in simulations
+            for _ in range(self.numsimulations):
+                winner = self.game.simulate()
+                if winner == player:
+                    wins += 1
+            # get probability
+            winning_prob = wins/self.numsimulations
+            # check if better than best, tie-breaking based on first best prob
+            if winning_prob > best_prob:
+                best_move = move
+                best_prob = winning_prob
+            self.game.undo_move(move, taken, gained)
+        # move = random.choice(moves)
+        self.game.play(best_move)
+        print(best_move)
         return True
 
     def cmd_simulate(self, args: str) -> bool:
-        return not_yet()
+        print(self.game.simulate())
+        return True
 
     def cmd_numsimulations(self, args: str) -> bool:
         if int(args) >= 1 or int(args) <= 100:
