@@ -233,6 +233,29 @@ class HeapGo:
         self.undo_move(heap, taken, gained)
         return winner
 
+
+    def get_probabilities(self, policy):
+        moves = self.legal_moves()
+        probs = []
+        total_weight = 0
+        if (policy == "probabilistic"):
+            for move in moves:
+                probs.append(self.gain_from_move(move))
+                total_weight += probs[-1]
+            probs = [weight / total_weight for weight in probs]
+        elif (policy == "random"):
+            num_moves = len(moves)
+            prob = 1/num_moves
+            probs = [prob]*num_moves
+
+        return moves, probs
+
+    def gain_from_move(self, heap_number: int):
+        taken, gained = self.play_move(heap_number)
+        self.undo_move(heap_number, taken, gained)
+        return gained
+
+
 # ============================================================================
 # A2: the solver
 # ============================================================================
@@ -402,6 +425,7 @@ class CommandInterface:
         self.timelimit = DEFAULT_TIMELIMIT  # A2
         # you can add your own initialisation here
         self.numsimulations = 10
+        self.policy = "random"
         self.commands: CommandMap = {
             "help": self.cmd_help,
             "heapgo": self.cmd_heapgo,
@@ -570,10 +594,29 @@ class CommandInterface:
             return False
 
     def cmd_policy(self, args: str) -> bool:
-        return not_yet()
+
+        if args not in ("random", "probabilistic"):
+            print_error("invalid policy type: {}".format(args))
+            return False
+        self.policy = args
+        return True
 
     def cmd_policymoves(self, args: str) -> bool:
-        return not_yet()
+        if self.game is None:
+            return True
+        moves, probs = self.game.get_probabilities(self.policy)
+        probs = [f"{prob:.3f}" for prob in probs]
+        output = ""
+        for move, prob in zip(moves, probs):
+            if (output == ""):
+                output = output + str(move) + " " + str(prob)
+            else:
+                output = output + " " + str(move) + " " + str(prob)
+
+        print(output)
+        return True
+        
+
 #============================================================================
 # End of functions requiring implementation
 #============================================================================
