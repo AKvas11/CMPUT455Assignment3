@@ -464,8 +464,6 @@ class CommandInterface:
             print_error("invalid game: {}".format(parts[1]))
             return False
         self.game = HeapGo(komi, heaps)
-        # Reset numsimulations for each initialisation
-        self.numsimulations = 10
         self.solver.new_game()  # A2
         return True
 
