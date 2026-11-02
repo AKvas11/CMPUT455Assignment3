@@ -239,6 +239,8 @@ class HeapGo:
         moves = self.legal_moves()
         probs = []
         total_weight = 0
+        if (len(moves) == 0):
+            return moves, probs
         if (policy == "probabilistic"):
             for move in moves:
                 probs.append(self.gain_from_move(move))
