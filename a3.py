@@ -220,16 +220,17 @@ class HeapGo:
 # A3: Part 1 simulation changes
 # ============================================================================
 
-    def simulate(self):
+    def simulate(self, policy):
         # Base case, return winner once game is over
         if self.game_over():
             return self.winner()
-        # Get all legal moves, then choose randomly
-        moves = self.legal_moves()
-        heap = random.choice(moves)
+
+        #Get legal moves and corresponding probabilities
+        moves, probs = self.get_probabilities(policy)
+        heap = random.choices(moves, weights=probs, k=1)[0]
         # Play move, then simulate next moves
         taken, gained = self.play_move(heap)
-        winner = self.simulate()
+        winner = self.simulate(policy)
         self.undo_move(heap, taken, gained)
         return winner
 
@@ -567,7 +568,7 @@ class CommandInterface:
             wins = 0
             # count how many wins in simulations
             for _ in range(self.numsimulations):
-                winner = self.game.simulate()
+                winner = self.game.simulate(self.policy)
                 if winner == player:
                     wins += 1
             # get probability
@@ -583,7 +584,7 @@ class CommandInterface:
         return True
 
     def cmd_simulate(self, args: str) -> bool:
-        print(self.game.simulate())
+        print(self.game.simulate(self.policy))
         return True
 
     def cmd_numsimulations(self, args: str) -> bool:
